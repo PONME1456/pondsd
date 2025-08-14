@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Portfolio – ปอนด์ (ยื่นบางมด)</title>
+<meta name="color-scheme" content="light dark" />
+<style>
+/* ===== Design tokens ===== */
+:root{
+  --ease: cubic-bezier(.22,.61,.36,1);
+  --dur: .6s;
+  --bg: #ffffff;
+  --fg: #0b0b0d;
+  --muted: #6b7280;
+  --card: #f7f7f7;
+  --border: #e5e7eb;
+  --accent: 99 102 241;         /* Indigo โทนสว่าง */
+}
+:root.dark{
+  --bg: #0b0b0d;
+  --fg: #ffffff;
+  --muted: #9aa0a6;
+  --card: #0f1115;
+  --border: #1f2937;
+  --accent: 168 85 247;         /* Purple โทนมืด */
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Noto Sans Thai", "Noto Sans", Arial, sans-serif;
+  background:var(--bg); color:var(--fg);
+  opacity:0; transition:opacity .4s var(--ease);
+}
+body.ready{opacity:1}
+img{max-width:100%; display:block}
+
+/* ===== Layout ===== */
+.container{max-width:1120px; margin:auto; padding:0 16px}
+header.nav{
+  position:sticky; top:0; z-index:50; backdrop-filter:saturate(1.1) blur(10px);
+  background:color-mix(in oklab, var(--bg) 80%, transparent);
+  border-bottom:1px solid var(--border);
+}
+.navbar{
+  height:64px; display:flex; align-items:center; justify-content:space-between; gap:12px;
+}
+nav a{color:inherit; text-decoration:none; opacity:.85}
+nav a:hover{opacity:1}
+.brand{font-weight:800; letter-spacing:.2px}
+
+/* ===== Hero ===== */
+.hero{padding:32px 0; border-bottom:1px solid var(--border)}
+.hero-grid{
+  display:grid; grid-template-columns:120px 1fr; gap:16px; align-items:center;
+}
+@media (min-width:768px){
+  .hero{padding:48px 0}
+  .hero-grid{grid-template-columns:160px 1fr; gap:24px}
+}
+.avatar{
+  width:120px; height:120px; border-radius:20px; overflow:hidden;
+  background:var(--card); border:1px solid var(--border);
+}
+@media (min-width:768px){ .avatar{width:160px; height:160px} }
+h1{margin:0; font-size:28px; line-height:1.15}
+h1 span{opacity:.7; font-weight:600; font-size:22px}
+.tagline{margin:.35rem 0 0; color:var(--muted)}
+.badges{display:flex; flex-wrap:wrap; gap:8px; margin-top:8px}
+.badge{
+  display:inline-block; padding:8px 12px; border-radius:999px;
+  background:color-mix(in oklab, var(--fg) 8%, transparent);
+  border:1px solid var(--border);
+  transition: transform .2s var(--ease), box-shadow .2s var(--ease);
+}
+.badge:hover{ transform:translateY(-3px); box-shadow:0 8px 18px color-mix(in oklab, black 8%, transparent) }
+
+/* ===== Sections ===== */
+.section{scroll-margin-top:96px; padding:32px 0}
+.section h2{font-size:22px; margin:0 0 16px}
+.grid{display:grid; gap:16px}
+@media (min-width:768px){ .grid-3{grid-template-columns:repeat(3,1fr)} .grid-2{grid-template-columns:repeat(2,1fr)} .grid-4{grid-template-columns:repeat(4,1fr)} }
+.card{
+  border:1px solid var(--border); border-radius:16px; background:var(--card); padding:16px;
+  box-shadow:0 4px 14px color-mix(in oklab, black 6%, transparent);
+  transition: transform .25s var(--ease), box-shadow .25s var(--ease);
+}
+.card:hover{
+  transform: translateY(-6px);
+  box-shadow:0 12px 28px color-mix(in oklab, black 12%, transparent);
+}
+.project-cover{aspect-ratio:16/9; border-radius:12px; overflow:hidden; background:#111; margin:-16px -16px 12px -16px}
+.project-links{display:flex; gap:12px; flex-wrap:wrap}
+a.link{font-size:14px; text-decoration:underline; text-underline-offset:3px}
+
+/* ===== Quick score bars ===== */
+.stat{display:flex; flex-direction:column; gap:8px}
+.stat-head{display:flex; align-items:center; justify-content:space-between; font-size:14px}
+.bar{height:8px; border-radius:999px; background:color-mix(in oklab, var(--fg) 8%, transparent)}
+.bar > b{display:block; height:8px; border-radius:999px; background:var(--fg); width:0}
+
+/* ===== Buttons ===== */
+.btn{
+  position:relative; overflow:hidden; border-radius:12px; padding:10px 14px;
+  border:1px solid var(--border); background:var(--bg); color:var(--fg);
+  cursor:pointer; transition: transform .15s var(--ease);
+}
+.btn:active{ transform: translateY(1px) }
+.btn .ripple{
+  position:absolute; border-radius:50%; transform:scale(0);
+  opacity:.45; pointer-events:none; background:currentColor;
+  animation:ripple .6s var(--ease) forwards;
+}
+@keyframes ripple{ to{ transform:scale(18); opacity:0 } }
+
+/* ===== Animations (scroll reveal + stagger) ===== */
+.reveal{ transform: translateY(24px); opacity:0; transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease) }
+.reveal.in{ transform:none; opacity:1 }
+.stagger > *{ transform:translateY(16px); opacity:0 }
+.stagger.in > *{ transform:none; opacity:1; transition: transform var(--dur) var(--ease), opacity var(--dur) var(--ease) }
+.stagger.in > *:nth-child(1){ transition-delay:.02s }
+.stagger.in > *:nth-child(2){ transition-delay:.08s }
+.stagger.in > *:nth-child(3){ transition-delay:.14s }
+.stagger.in > *:nth-child(4){ transition-delay:.20s }
+.stagger.in > *:nth-child(5){ transition-delay:.26s }
+
+/* ===== Typing effect ===== */
+.typing{ display:inline-block; border-right:2px solid currentColor; white-space:nowrap; overflow:hidden; animation: caret 1s steps(1) infinite }
+@keyframes caret {50%{border-color:transparent}}
+
+/* ===== Accent & Hover Glow ===== */
+.glow{ 
+  position: relative; 
+  isolation: isolate;          /* ให้แสงอยู่หลังชิ้นงาน */
+  border-radius: 16px;
+}
+.glow::before{
+  content:"";
+  position:absolute; inset:-1px; border-radius:inherit;
+  pointer-events:none; z-index:-1;
+  opacity:0; transition: opacity .25s var(--ease), box-shadow .25s var(--ease);
+  box-shadow:
+    0 0 0 1px rgb(var(--accent) / .15),
+    0 8px 24px rgb(var(--accent) / .20),
+    0 24px 64px rgb(var(--accent) / .18);
+}
+.glow:hover::before{ opacity:1 }
+.glow::after{
+  content:"";
+  position:absolute; inset:-24px; border-radius:inherit;
+  pointer-events:none; z-index:-1; opacity:0;
+  background: radial-gradient(180px circle at var(--mx, 50%) var(--my, 50%), rgb(var(--accent) / .28), transparent 60%);
+  filter: blur(22px);
+  transition: opacity .2s var(--ease);
+}
+.glow:hover::after{ opacity:1 }
+.btn.glow::before{ border-radius:12px }
+.btn.glow::after{ inset:-18px; filter: blur(18px) }
+.badge.glow{ border-color: rgb(var(--accent) / .35) }
+.badge.glow::before{ border-radius:999px }
+.badge.glow::after{ inset:-14px; filter: blur(14px) }
+
+/* ===== A11y: reduced motion ===== */
+@media (prefers-reduced-motion: reduce){
+  *{ animation:none!important; transition:none!important }
+  html{ scroll-behavior:auto }
+  .glow::after,.glow::before{ transition:none }
+}
+
+/* ===== Print (PDF) ===== */
+@media print{
+  header.nav, .no-print{ display:none!important }
+  .section{ padding:12px 0 }
+  .project-cover{ margin:0 0 8px 0 }
+  a{ text-decoration:none }
+}
+</style>
+</head>
+<body>
+<header class="nav">
+  <div class="container navbar">
+    <a class="brand" href="#top">ปอนด์ / Portfolio</a>
+    <nav class="no-mobile">
+      <a href="#about">เกี่ยวกับ</a>&nbsp;&nbsp;
+      <a href="#highlights">ไฮไลต์</a>&nbsp;&nbsp;
+      <a href="#projects">โปรเจกต์</a>&nbsp;&nbsp;
+      <a href="#skills">สกิล</a>&nbsp;&nbsp;
+      <a href="#activities">กิจกรรม</a>&nbsp;&nbsp;
+      <a href="#contact">ติดต่อ</a>
+    </nav>
+    <div style="display:flex; gap:8px">
+      <button id="theme" class="btn no-print">🌙</button>
+      <button id="print" class="btn no-print">พิมพ์เป็น PDF</button>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <!-- Hero -->
+  <section class="hero reveal in">
+    <div class="container hero-grid">
+      <div class="avatar card glow">
+        <img id="avatar" src="https://avatars.githubusercontent.com/u/9919?s=200&v=4" alt="avatar">
+      </div>
+      <div>
+        <h1 id="nameTH">ใส่ชื่อ-นามสกุล <span id="nameEN">(Your Name)</span></h1>
+        <p class="tagline"><span id="tagline">นักเรียนสายเทค/วิศวะ ชอบสร้างโปรเจกต์จริง ใช้โค้ดแก้ปัญหา</span> — <span class="typing" id="role"></span></p>
+        <div class="badges" id="targets"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quick readiness -->
+  <section class="section reveal" id="readiness">
+    <div class="container grid" style="gap:16px">
+      <h2>ความพร้อมพอร์ต (Quick view)</h2>
+      <div class="grid grid-4">
+        <div class="stat card"><div class="stat-head"><span>จำนวนโปรเจกต์ (≥5 ดี)</span><b id="statP">0%</b></div><div class="bar"><b id="barP"></b></div></div>
+        <div class="stat card"><div class="stat-head"><span>ไฮไลต์/รางวัล (≤5 เด่น)</span><b id="statH">0%</b></div><div class="bar"><b id="barH"></b></div></div>
+        <div class="stat card"><div class="stat-head"><span>กิจกรรม/บทบาท</span><b id="statA">0%</b></div><div class="bar"><b id="barA"></b></div></div>
+        <div class="card"><div style="font-size:14px; color:var(--muted)">คะแนนรวม (ประเมินตัวเอง)</div><div style="font-size:36px; font-weight:800"><span id="statAVG">0</span><span style="font-size:18px">/100</span></div><p style="font-size:12px; color:var(--muted)">*แนวทาง: เติมช่องโหว่ + เล่า Impact ชัด ๆ</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About -->
+  <section class="section reveal" id="about">
+    <div class="container grid grid-2">
+      <div class="card">
+        <h2>เกี่ยวกับฉัน</h2>
+        <p id="aboutText" style="color:var(--muted); line-height:1.75">
+          สวัสดีครับ ผมชอบสร้างของเล่น/เว็บ/แอปเพื่อแก้ปัญหาจริง เช่น ระบบเช็คชื่อห้องเรียน, เว็บติวคณิต, และบอทแจ้งฝน
+          ผมเรียนรู้เองจากคอร์ส/ยูทูบ/เอกสาร และเปิดซอร์ซโปรเจกต์ให้คนอื่นใช้ต่อได้ จุดแข็งคือเรียนรู้ไว โฟกัสกับโจทย์ และรับฟีดแบ็กได้ดี
+        </p>
+      </div>
+      <aside class="card">
+        <h3 style="margin:.2rem 0 8px">โฟกัสการยื่น</h3>
+        <ul style="margin:0; padding-left:18px; color:var(--muted)">
+          <li>เล่าโจทย์ → วิธีคิด → ผลลัพธ์ → Impact</li>
+          <li>มีลิงก์ Demo + Source ใช้ได้จริง</li>
+          <li>ใส่หลักฐานรางวัล/เกียรติบัตร</li>
+        </ul>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Highlights -->
+  <section class="section reveal" id="highlights">
+    <div class="container">
+      <h2>ไฮไลต์/ผลงานเด่น</h2>
+      <div id="highlightsList" class="grid grid-3 stagger"></div>
+    </div>
+  </section>
+
+  <!-- Projects -->
+  <section class="section reveal" id="projects">
+    <div class="container">
+      <h2>โปรเจกต์ (มีโค้ดจริง)</h2>
+      <div id="projectsList" class="grid grid-3 stagger"></div>
+    </div>
+  </section>
+
+  <!-- Skills -->
+  <section class="section reveal" id="skills">
+    <div class="container">
+      <h2>สกิล/เครื่องมือ</h2>
+      <div id="skillsList" class="badges"></div>
+    </div>
+  </section>
+
+  <!-- Activities -->
+  <section class="section reveal" id="activities">
+    <div class="container">
+      <h2>กิจกรรม/บทบาท</h2>
+      <div id="activitiesList" class="grid grid-2 stagger"></div>
+    </div>
+  </section>
+
+  <!-- Certificates -->
+  <section class="section reveal" id="certs">
+    <div class="container">
+      <h2>เกียรติบัตร/Certificate</h2>
+      <div id="certList" class="grid grid-2"></div>
+    </div>
+  </section>
+
+  <!-- Contact -->
+  <section class="section reveal" id="contact">
+    <div class="container grid grid-2">
+      <div class="card">
+        <h2>ติดต่อ / เอกสารแนบ</h2>
+        <p style="color:var(--muted); margin-top:8px">
+          อีเมล: <a id="emailLink" class="link" href="#">you@mail.com</a><br/>
+          GitHub: <a id="ghLink" class="link" href="#" target="_blank" rel="noreferrer">github.com/yourname</a>
+        </p>
+      </div>
+      <div class="card">
+        <div class="no-print" style="margin-bottom:8px; color:var(--muted)">แนบไฟล์เรซูเม่/Portfolio PDF เพิ่มเติม:</div>
+        <div class="badges no-print">
+          <a class="badge glow" href="/resume.pdf" target="_blank" rel="noreferrer">Resume.pdf</a>
+          <a class="badge glow" href="/portfolio.pdf" target="_blank" rel="noreferrer">Portfolio.pdf</a>
+        </div>
+        <p style="font-size:12px; color:var(--muted); margin-top:8px">* ถ้ายังไม่มีไฟล์ ให้กด “พิมพ์เป็น PDF” ด้านบน</p>
+      </div>
+    </div>
+  </section>
+
+  <footer class="section" style="border-top:1px solid var(--border)">
+    <div class="container" style="font-size:12px; color:var(--muted)">© <span id="year"></span> ปอนด์. เวอร์ชันสตาร์ทเตอร์สำหรับยื่นบางมด</div>
+  </footer>
+</main>
+
+<script>
+/* ====== DATA: แก้ค่าพอร์ตที่นี่ ====== */
+const profile = {
+  nameTH: "ทิวากร อินทร์โสม",
+  nameEN: "tiwakorn insom",
+  tagline: "นักเรียนสายเทค/วิศวะ ชอบสร้างโปรเจกต์จริง ใช้โค้ดแก้ปัญหา",
+  avatar: "https://m1r.ai/9/iru2x.JPG",
+  contacts: { email: "loetrit1985@gmail.com", github: "https://github.com/yourname" },
+  targets: ["เป้าหมาย: KMUTT (บางมด)", "SIT (CS/IT/DS)", "วิศวกรรมคอมพิวเตอร์"],
+  typingRoles: ["Frontend Dev", "Full-Stack Rookie", "Problem Solver", "Anime lover"]
+};
+
+const content = {
+  about: `สวัสดีครับ ผมชอบสร้างของเล่น/เว็บ/แอปเพื่อแก้ปัญหาจริง เช่น ระบบเช็คชื่อห้องเรียน, เว็บติวคณิต, และบอทแจ้งฝน
+ผมเรียนรู้เองจากคอร์ส/ยูทูบ/เอกสาร และเปิดซอร์ซโปรเจกต์ให้คนอื่นใช้ต่อได้ จุดแข็งคือเรียนรู้ไว โฟกัสกับโจทย์ และรับฟีดแบ็กได้ดี`,
+  skills: ["HTML","CSS","JavaScript","React","TailwindCSS","Python","Node.js","Git","REST API","SQL","Figma"],
+  highlights: [
+    { title: "ชนะที่ 1 แข่งเว็บแอปโรงเรียน", detail: "ทำระบบลงทะเบียนชมรม + จัดตารางอัตโนมัติ", proof: "#" },
+    { title: "เว็บสรุปพาราโบลาให้รุ่นน้อง", detail: "ผู้ใช้ 2,000+ ครั้ง ใน 3 เดือน", proof: "#" },
+    { title: "บอทแจ้งเตือนฝนสมุทรสาคร", detail: "แจ้งเตือนอัตโนมัติผ่านไลน์", proof: "#" }
+  ],
+  projects: [
+    { name:"Checkin Class", desc:"เว็บเช็คชื่อห้องเรียนด้วย QR + Dashboard ครู", stack:["HTML","JS","Firebase"], demo:"#", code:"#", cover:"https://images.unsplash.com/photo-1557800636-894a64c1696f", impact:"ลดเวลาตรวจชื่อจาก 10 นาที เหลือ 1 นาที/คาบ" },
+    { name:"Math Notes M3", desc:"เว็บสรุป/แบบฝึกหัด พาราโบลา กำกับเฉลย", stack:["Next.js","MDX","Vercel"], demo:"#", code:"#", cover:"https://images.unsplash.com/photo-1516542076529-1ea3854896e1", impact:"คะแนนเฉลี่ย +15% ก่อนสอบ" },
+    { name:"Rain Alert Bot", desc:"บอทตรวจพยากรณ์ฝน + แจ้งเตือนผ่านไลน์", stack:["Python","FastAPI","LINE"], demo:"#", code:"#", cover:"https://images.unsplash.com/photo-1468476775582-6bede20f356f", impact:"ผู้ใช้ 120 คน/วัน" }
+  ],
+  activities: [
+    { title:"หัวหน้าชมรมคอมพิวเตอร์", year:"2024–2025", note:"จัดติว HTML/CSS/JS 6 ครั้ง" },
+    { title:"อาสาสอนโค้ดเด็กประถม", year:"2023", note:"Scratch และตรรกะ" }
+  ],
+  certificates: [
+    { name:"Responsive Web Design", org:"freeCodeCamp", url:"#"},
+    { name:"Python for Everybody", org:"Coursera", url:"#"}
+  ]
+};
+
+/* ====== helpers ====== */
+function el(sel){ return document.querySelector(sel) }
+
+/* ====== Inject content ====== */
+function inject(){
+  el("#nameTH").childNodes[0].nodeValue = profile.nameTH + " ";
+  el("#nameEN").textContent = `(${profile.nameEN})`;
+  el("#tagline").textContent = profile.tagline;
+  el("#avatar").src = profile.avatar;
+  el("#emailLink").href = `mailto:${profile.contacts.email}`;
+  el("#emailLink").textContent = profile.contacts.email;
+  el("#ghLink").href = profile.contacts.github;
+  el("#ghLink").textContent = profile.contacts.github.replace(/^https?:\/\//,'');
+
+  const tWrap = el("#targets"); tWrap.innerHTML = "";
+  profile.targets.forEach(t=>{
+    const sp = document.createElement("span"); sp.className="badge glow"; sp.textContent=t; tWrap.appendChild(sp);
+  });
+
+  el("#aboutText").textContent = content.about;
+
+  const hList = el("#highlightsList"); hList.innerHTML="";
+  content.highlights.forEach(h=>{
+    const card = document.createElement("article"); card.className="card";
+    card.innerHTML = `<h3 style="margin:.2rem 0">${h.title}</h3>
+      <p style="color:var(--muted)">${h.detail}</p>
+      ${h.proof? `<a class="link" href="${h.proof}" target="_blank" rel="noreferrer">หลักฐาน</a>`: ""}`;
+    hList.appendChild(card);
+  });
+
+  const pList = el("#projectsList"); pList.innerHTML="";
+  content.projects.forEach(p=>{
+    const card = document.createElement("article"); card.className="card";
+    card.innerHTML = `
+      <div class="project-cover">${p.cover? `<img src="${p.cover}" alt="${p.name}" style="width:100%; height:100%; object-fit:cover">`:""}</div>
+      <div class="badges" style="margin-bottom:8px">${(p.stack||[]).map(s=>`<span class="badge">${s}</span>`).join("")}</div>
+      <h3 style="margin:.2rem 0">${p.name}</h3>
+      <p style="color:var(--muted)">${p.desc}</p>
+      ${p.impact? `<p style="margin:.4rem 0 .2rem"><b>Impact:</b> ${p.impact}</p>`:""}
+      <div class="project-links">
+        ${p.demo? `<a class="link" href="${p.demo}" target="_blank" rel="noreferrer">Demo</a>`:""}
+        ${p.code? `<a class="link" href="${p.code}" target="_blank" rel="noreferrer">Source</a>`:""}
+      </div>`;
+    pList.appendChild(card);
+  });
+
+  const sList = el("#skillsList"); sList.innerHTML="";
+  content.skills.forEach(s=>{
+    const sp = document.createElement("span"); sp.className="badge"; sp.textContent=s; sList.appendChild(sp);
+  });
+
+  const aList = el("#activitiesList"); aList.innerHTML="";
+  content.activities.forEach(a=>{
+    const card = document.createElement("div"); card.className="card";
+    card.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center">
+      <h3 style="margin:.2rem 0">${a.title}</h3>
+      <span style="font-size:14px; color:var(--muted)">${a.year}</span>
+    </div>
+    ${a.note? `<p style="color:var(--muted)">${a.note}</p>`:""}`;
+    aList.appendChild(card);
+  });
+
+  const cList = el("#certList"); cList.innerHTML="";
+  content.certificates.forEach(c=>{
+    const card = document.createElement("div"); card.className="card";
+    card.innerHTML = `<div style="display:flex; justify-content:space-between; align-items:center">
+      <div><div style="font-weight:600">${c.name}</div><div style="font-size:14px; color:var(--muted)">${c.org}</div></div>
+      ${c.url? `<a class="link" href="${c.url}" target="_blank" rel="noreferrer">ดูหลักฐาน</a>`:""}
+    </div>`;
+    cList.appendChild(card);
+  });
+
+  // quick score calc
+  const p = Math.min(100, Math.round((content.projects.length/5)*100));
+  const h = Math.min(100, Math.round((content.highlights.length/5)*100));
+  const a = Math.min(100, Math.round((content.activities.length/4)*100));
+  const avg = Math.round((p+h+a)/3);
+  el("#statP").textContent = p + "%"; el("#barP").style.width = p + "%";
+  el("#statH").textContent = h + "%"; el("#barH").style.width = h + "%";
+  el("#statA").textContent = a + "%"; el("#barA").style.width = a + "%";
+  el("#statAVG").textContent = avg;
+
+  // footer year
+  el("#year").textContent = new Date().getFullYear();
+}
+
+/* ====== Theme toggle (persist) ====== */
+function setTheme(dark){
+  document.documentElement.classList.toggle("dark", dark);
+  localStorage.setItem("theme-dark", dark ? "1" : "0");
+  el("#theme").textContent = dark ? "🌙" : "☀️";
+}
+
+/* ====== IntersectionObserver for reveals ====== */
+function setupReveals(){
+  const io = new IntersectionObserver((ents)=>{
+    ents.forEach(e=>{
+      if(e.isIntersecting){
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+        const b = e.target.querySelectorAll?.('.bar > b') || [];
+        b.forEach(bb => {
+          const w = bb.style.width; bb.style.width = "0"; setTimeout(()=>bb.style.width = w, 10);
+        });
+      }
+    })
+  },{threshold:.12});
+  document.querySelectorAll('.reveal, .stagger').forEach(el=>io.observe(el));
+}
+
+/* ====== Ripple for buttons ====== */
+document.addEventListener('click', e=>{
+  const b = e.target.closest('.btn'); if(!b) return;
+  const r = document.createElement('span'); r.className='ripple';
+  const rect = b.getBoundingClientRect();
+  const x = e.clientX - rect.left, y = e.clientY - rect.top;
+  r.style.left = (x-10)+'px'; r.style.top = (y-10)+'px'; r.style.width=r.style.height='20px';
+  b.appendChild(r); setTimeout(()=>r.remove(), 650);
+});
+
+/* ====== Typing effect ====== */
+function typingLoop(words, el){
+  let i=0, j=0, del=false;
+  const tick = () => {
+    const w = words[i];
+    el.textContent = w.slice(0, j);
+    if(!del && j < w.length) j++;
+    else if(del && j > 0) j--;
+    else{
+      if(!del){ setTimeout(()=>{ del=true; tick(); }, 700); return; }
+      del=false; i=(i+1)%words.length; setTimeout(tick, 220); return;
+    }
+    setTimeout(tick, del? 35: 60);
+  };
+  tick();
+}
+
+/* ====== Hover Glow (cursor-follow) ====== */
+function setupGlow(){
+  // ใส่ glow ให้ชิ้นหลักๆ อัตโนมัติ
+  document.querySelectorAll('.card, .btn, .badge').forEach(el=> el.classList.add('glow'));
+  // อัปเดตตำแหน่งแสงตามเมาส์
+  const update = (el, e) => {
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  };
+  document.querySelectorAll('.glow').forEach(el=>{
+    el.addEventListener('pointermove', e=> update(el, e));
+    el.addEventListener('pointerleave', ()=> {
+      el.style.removeProperty('--mx'); 
+      el.style.removeProperty('--my');
+    });
+  });
+}
+
+/* ====== Events ====== */
+document.addEventListener('DOMContentLoaded', ()=>{
+  document.body.classList.add('ready');
+
+  setTheme(localStorage.getItem("theme-dark") === "1");
+  el("#theme").addEventListener('click', ()=> setTheme(!document.documentElement.classList.contains('dark')) );
+
+  el("#print").addEventListener('click', ()=> window.print());
+
+  inject();
+  setupReveals();
+  setupGlow(); // << เพิ่ม glow ตอนท้ายตามขอ
+  typingLoop(profile.typingRoles, document.getElementById('role'));
+});
+</script>
+</body>
+</html>
